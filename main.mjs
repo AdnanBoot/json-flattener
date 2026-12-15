@@ -15,10 +15,12 @@ import { join } from 'node:path';
 const NEED_QUOTE = /[",\r\n]/;
 
 // Quote a CSV field exactly when it holds a comma, a double quote, a line
-// feed or a carriage return; inner double quotes are doubled.
+// feed or a carriage return; inner double quotes are doubled. The replace
+// runs only when the field actually holds a quote, so the common
+// comma/newline case costs one scan instead of two.
 function quote(s) {
   if (!NEED_QUOTE.test(s)) return s;
-  return '"' + s.replace(/"/g, '""') + '"';
+  return '"' + (s.indexOf('"') < 0 ? s : s.replace(/"/g, '""')) + '"';
 }
 
 // Render one leaf value as its final CSV cell text.
